@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+static/uploads/*
+!static/uploads/.gitkeep
+!static/uploads/photos.json
+build-static/
+static/images/

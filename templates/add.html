@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Add a Picture{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/add.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="add-page">
+  <header class="add-header reveal">
+    <p class="chapter-kicker">tuck a memory here</p>
+    <h1>Add a little <em>moment.</em></h1>
+  </header>
+
+  <form class="memory-form reveal" id="memory-form">
+    <label class="dropzone" id="dropzone" for="photo-input">
+      <input id="photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/gif,image/webp" required>
+      <img id="preview-image" alt="Selected photo preview" hidden>
+      <div class="dropzone-empty" id="dropzone-empty">
+        <span class="drop-heart">♡</span>
+        <strong>Choose a picture</strong>
+        <small>JPG, PNG, GIF or WEBP · 12 MB max</small>
+      </div>
+    </label>
+
+    <div class="memory-fields">
+      <label>
+        <span>A few words</span>
+        <textarea id="caption-input" name="caption" maxlength="180" placeholder="Write something you will want to remember..."></textarea>
+      </label>
+      <label>
+        <span>The date <i>(optional)</i></span>
+        <input id="date-input" name="date" type="text" maxlength="40" placeholder="June 12, 2026">
+      </label>
+      <p class="form-status" id="form-status" aria-live="polite"></p>
+      <button class="button button-filled" id="save-button" type="submit" disabled>Save this memory <span>→</span></button>
+    </div>
+  </form>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/add.js') }}" defer></script>
+{% endblock %}

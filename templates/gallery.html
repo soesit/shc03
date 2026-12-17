@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}All Our Pictures{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gallery.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="gallery-page">
+  <header class="gallery-header reveal">
+    <p class="chapter-kicker">the collected days</p>
+    <h1>All our <em>pictures.</em></h1>
+    <p id="gallery-count">0 little memories</p>
+  </header>
+  <section class="gallery-grid" id="gallery-grid" aria-live="polite">
+    <div class="gallery-empty" id="gallery-empty">
+      <span>♡</span>
+      <h2>A page waiting for us</h2>
+      <p>There are no pictures here yet.</p>
+      <a class="button button-filled" href="/add">Add the first one <b>＋</b></a>
+    </div>
+  </section>
+
+  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="dialog-caption">
+    <button class="dialog-close" id="dialog-close" type="button" aria-label="Close enlarged photo">×</button>
+    <div class="dialog-photo-wrap">
+      <img id="dialog-image" alt="">
+      <div class="dialog-placeholder" id="dialog-placeholder" hidden>PHOTO</div>
+    </div>
+    <div class="dialog-details">
+      <p class="dialog-date" id="dialog-date"></p>
+      <p class="dialog-caption" id="dialog-caption"></p>
+    </div>
+  </dialog>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/gallery.js') }}" defer></script>
+{% endblock %}

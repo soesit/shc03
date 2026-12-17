@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}A Love Letter{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/collage.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="love-letter">
+  <section class="hero collage-section">
+    <div class="hero-copy reveal">
+      <p class="handwritten">dearest, test 1</p>
+      <h1>To memories made and many more.<br><em> - Your baby girl.</em></h1>
+      <p class="hero-note">For every ordinary Tuesday, every faraway place, and every version of love we keep becoming.</p>
+      <a class="scroll-cue" href="#chapter-one"><span>scroll to read</span><i>↓</i></a>
+    </div>
+
+    <div class="hero-collage" aria-label="Decorative photo collage">
+      <article class="placeholder-photo photo-pink collage-card reveal" data-delay="1">
+        <span class="tape"></span>
+        <!-- <div class="photo-placeholder"><span>PHOTO</span><small>the beginning</small></div> -->
+         <img
+        class="collage-image"
+        src="https://photos.sydneychrome.com/IMG_7712.jpg"
+        alt="Our beginning"
+      >
+      </article>
+      <article class="placeholder-photo photo-purple collage-card reveal" data-delay="2">
+        <span class="tape tape-green"></span>
+        <div class="photo-placeholder"><span>PHOTO</span><small>a favorite day</small></div>
+      </article>
+      <article class="placeholder-photo photo-green collage-card reveal" data-delay="3">
+        <span class="pin">✦</span>
+        <div class="photo-placeholder"><span>PHOTO</span><small>keep this one</small></div>
+      </article>
+      <span class="collage-heart">♡</span>
+      <span class="collage-asterisk">✳</span>
+      <span class="hand-note">still my favorite</span>
+    </div>
+  </section>
+
+  <section class="letter-chapter chapter-one" id="chapter-one">
+    <div class="chapter-number reveal">01</div>
+    <article class="chapter-letter reveal">
+      <p class="chapter-kicker">first, a few words</p>
+      <h2>The way we found<br>our way <em>to here.</em></h2>
+      <p>I think love is mostly made in the small moments. A look across a crowded room. The coffee you remembered. The way coming home became a person.</p>
+    </article>
+    <figure class="chapter-photo chapter-photo-left reveal" data-delay="1">
+      <span class="photo-label">hard launch</span>
+      <div class="photo-placeholder"><span>PHOTO</span></div>
+    </figure>
+  </section>
+
+  <section class="letter-chapter chapter-two">
+    <figure class="chapter-photo chapter-photo-right reveal">
+      <span class="pin pin-purple">◆</span>
+      <div class="photo-placeholder"><span>PHOTO</span></div>
+      <figcaption>one of the good days</figcaption>
+    </figure>
+    <article class="chapter-letter reveal" data-delay="1">
+      <p class="chapter-kicker">and still</p>
+      <h2>You make the<br><em>ordinary</em> glow.</h2>
+      <p>There is nowhere I would rather be than beside you in the in-between: making dinner, taking the long way home, saying nothing and somehow still understanding everything.</p>
+    </article>
+  </section>
+
+  <section class="letter-chapter chapter-three">
+    <article class="chapter-letter reveal">
+      <p class="chapter-kicker">a promise, too</p>
+      <h2>Here is to all<br>the <em>nexts.</em></h2>
+      <p>To the places we have not seen, the jokes we have not laughed at yet, and the little life that keeps unfolding because we keep choosing it together.</p>
+    </article>
+    <div class="chapter-stack reveal" data-delay="1">
+      <figure class="chapter-photo small-photo">
+        <div class="photo-placeholder"><span>PHOTO</span></div>
+      </figure>
+      <figure class="chapter-photo small-photo small-photo-back">
+        <div class="photo-placeholder"><span>PHOTO</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="love-ending">
+    <div class="ending-flower reveal">✿</div>
+    <p class="chapter-kicker reveal">the end of this page</p>
+    <h2 class="reveal">More of you &amp; me?</h2>
+    <p class="ending-copy reveal">The album is open, and there is always room for one more memory.</p>
+    <div class="ending-actions reveal">
+      <a class="button button-filled" href="/gallery">View all pictures <span>→</span></a>
+      <a class="button button-outline" href="/add">Add a picture <span>＋</span></a>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/collage.js') }}" defer></script>
+{% endblock %}

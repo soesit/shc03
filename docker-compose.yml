@@ -1,0 +1,14 @@
+services:
+  scrapbook:
+    build: .
+    ports:
+      - "5050:5000"
+    volumes:
+      # - ./static/uploads:/app/static/uploads
+      - .:/app
+    environment:
+      SCRAPBOOK_DEBUG: "1"
+      API_BASE: "/api"
+      PHOTO_BASE_URL: "https://photos.sydneychrome.com"
+      STORAGE_BACKEND: "local"
+    restart: unless-stopped

@@ -1,0 +1,60 @@
+# A Love Letter
+
+A Dockerized Flask scrapbook styled as a cream, green, purple, and pink love letter.
+
+## Pages
+
+- `/` - scrolling collage and love-letter introduction
+- `/gallery` - all uploaded pictures
+- `/add` - upload a picture with an optional caption and date
+
+The backend is split by responsibility:
+
+- `routes/pages.py` - HTML page routes
+- `routes/photos.py` - upload storage and photo API
+- `templates/` - separate templates for each page
+- `static/css/` - shared and page-specific styles
+- `static/js/` - page-specific behavior
+
+## Run with Docker
+
+```bash
+docker compose up --build
+```
+
+Open <http://127.0.0.1:5050>.
+
+Uploaded pictures and `photos.json` persist in `static/uploads`, mounted into the container by Docker Compose.
+
+## Run without Docker
+
+```bash
+python -m pip install -r requirements.txt
+python app.py
+```
+
+## Customize
+
+- Edit the collage text and placeholders in `templates/index.html`.
+- Edit the sample palette variables in `static/css/base.css`.
+- Change the scrolling reveal behavior in `static/js/collage.js`.
+- Replace the “PHOTO” placeholders with real images later; the uploader already supports JPG, PNG, GIF, and WEBP files up to 12 MB.
+
+## Portable deployment
+
+The photo API has a provider-independent contract:
+
+- `GET /api/photos`
+- `POST /api/photos`
+
+Storage is selected through `STORAGE_BACKEND`. The local adapter is enabled by default and persists uploads in `static/uploads/`.
+
+To build a static demo preview:
+
+```bash
+python build_static.py
+```
+
+The output is written to `build-static/`. It includes demo gallery data and disables uploads because static hosting has no API. Deploy that folder to GitHub Pages or Cloudflare Pages.
+
+When a provider-specific storage adapter is added, keep the same JSON response shape and switch adapters in `app.py` rather than changing the frontend. Cloudflare R2 implementation is intentionally not enabled in `storage/r2.py` until R2 credentials or bindings are configured.

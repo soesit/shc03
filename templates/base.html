@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbf7ed">
+    <title>{% block title %}Love Letter{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&family=Italiana&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    {% block styles %}{% endblock %}
+  </head>
+  <body>
+    <script>
+      window.APP_CONFIG = {{ app_config | tojson }};
+    </script>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Love Letter home">
+        <span>for you</span>
+        <i>♡</i>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/gallery">View all</a>
+        <a class="nav-add" href="/add">Add a picture <span>＋</span></a>
+      </nav>
+    </header>
+    {% block content %}{% endblock %}
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
