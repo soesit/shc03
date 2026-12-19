@@ -55,10 +55,10 @@ function sessionCookie(request, value) {
 
 function noStoreHeaders(extraHeaders = {}) {
   return {
+    ...extraHeaders,
     "x-worker-version": WORKER_VERSION,
     "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
     "pragma": "no-cache",
-    ...extraHeaders,
   };
 }
 
@@ -200,10 +200,12 @@ export default {
     }
     if (url.pathname === "/api/photos") return handlePhotos(request, env);
 
-    if (url.pathname === "/login" || url.pathname === "/login.html") {
-      const loginPath = url.pathname === "/login" ? "/login.html" : url.pathname;
-      const loginRequest = new Request(`${url.origin}${loginPath}`, request);
-      const loginResponse = await env.ASSETS.fetch(loginRequest);
+    if (
+      url.pathname === "/login" ||
+      url.pathname === "/login/" ||
+      url.pathname === "/login.html"
+    ) {
+      const loginResponse = await env.ASSETS.fetch(`${url.origin}/login.html`);
       return new Response(loginResponse.body, {
         status: loginResponse.status,
         headers: noStoreHeaders(Object.fromEntries(loginResponse.headers)),
