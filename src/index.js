@@ -1,11 +1,17 @@
 const ANNIVERSARY = "09282026";
 const PHOTO_BASE_URL = "https://photos.sydneychrome.com";
 const METADATA_KEY = "photos.json";
+const WORKER_VERSION = "gate-e47149f";
 
 function json(value, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(value), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", ...extraHeaders },
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-worker-version": WORKER_VERSION,
+      ...extraHeaders,
+    },
   });
 }
 
@@ -49,6 +55,7 @@ function sessionCookie(request, value) {
 
 function noStoreHeaders(extraHeaders = {}) {
   return {
+    "x-worker-version": WORKER_VERSION,
     "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
     "pragma": "no-cache",
     ...extraHeaders,
