@@ -1,267 +1,85 @@
-async function loadGallery() {
+const SCRAPBOOK_PHOTOS = [
+  { id: "photo-01", caption: "The beginning", date: "September 28, 2026", layout: "layout-1" },
+  { id: "photo-02", caption: "A favorite afternoon", date: "October 4, 2026", layout: "layout-2" },
+  { id: "photo-03", caption: "Just us", date: "October 11, 2026", layout: "layout-3" },
+  { id: "photo-04", caption: "One of those days", date: "October 18, 2026", layout: "layout-4" },
+  { id: "photo-05", caption: "Laughing again", date: "October 25, 2026", layout: "layout-5" },
+  { id: "photo-06", caption: "Somewhere lovely", date: "November 1, 2026", layout: "layout-6" },
+  { id: "photo-07", caption: "A quiet moment", date: "November 8, 2026", layout: "layout-7" },
+  { id: "photo-08", caption: "Our little adventure", date: "November 15, 2026", layout: "layout-8" },
+  { id: "photo-09", caption: "Sunset together", date: "November 22, 2026", layout: "layout-9" },
+  { id: "photo-10", caption: "A day to remember", date: "November 29, 2026", layout: "layout-10" },
+  { id: "photo-11", caption: "Smiling for you", date: "December 6, 2026", layout: "layout-11" },
+  { id: "photo-12", caption: "The long way home", date: "December 13, 2026", layout: "layout-12" },
+  { id: "photo-13", caption: "Coffee and everything", date: "December 20, 2026", layout: "layout-13" },
+  { id: "photo-14", caption: "Little joys", date: "December 27, 2026", layout: "layout-14" },
+  { id: "photo-15", caption: "Cold hands, warm hearts", date: "January 3, 2027", layout: "layout-15" },
+  { id: "photo-16", caption: "Still my favorite", date: "January 10, 2027", layout: "layout-16" },
+  { id: "photo-17", caption: "The next chapter", date: "January 17, 2027", layout: "layout-17" },
+  { id: "photo-18", caption: "Wrapped in pink skies", date: "January 24, 2027", layout: "layout-18" },
+  { id: "photo-19", caption: "One more snapshot", date: "January 31, 2027", layout: "layout-19" },
+  { id: "photo-20", caption: "Here, together", date: "February 7, 2027", layout: "layout-20" },
+];
+
+const PHOTO_BASE_URL = "https://photos.sydneychrome.com";
+
+function photoPlaceholder(number, caption) {
+  const text = String(number).padStart(2, "0");
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100" viewBox="0 0 900 1100">
+      <rect width="900" height="1100" fill="#dde5d8"/>
+      <circle cx="450" cy="430" r="220" fill="#f1ded8"/>
+      <circle cx="450" cy="430" r="170" fill="#fffdf7"/>
+      <text x="450" y="445" text-anchor="middle" fill="#9a8aad" font-family="Georgia,serif" font-size="84">${text}</text>
+      <text x="450" y="760" text-anchor="middle" fill="#637268" font-family="Georgia,serif" font-size="42">${caption}</text>
+    </svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+function loadScrapbook() {
   const grid = document.querySelector("#gallery-grid");
-  const empty = document.querySelector("#gallery-empty");
-  const count = document.querySelector("#gallery-count");
-  const photoDialog = document.querySelector("#photo-dialog");
+  const dialog = document.querySelector("#photo-dialog");
   const dialogImage = document.querySelector("#dialog-image");
-  const dialogPlaceholder = document.querySelector("#dialog-placeholder");
   const dialogCaption = document.querySelector("#dialog-caption");
   const dialogDate = document.querySelector("#dialog-date");
-  const uploadDialog = document.querySelector("#upload-dialog");
-  const editDialog = document.querySelector("#edit-dialog");
-  let editingId = null;
 
-  function formatDate(dateValue) {
-    if (!dateValue) return "saved with love";
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) return dateValue;
-    const [year, month, day] = dateValue.split("-").map(Number);
-    return new Intl.DateTimeFormat(undefined, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }).format(new Date(year, month - 1, day));
-  }
-
-  function openPhoto(photo) {
-    dialogCaption.textContent = photo.caption || "A little moment";
-    dialogDate.textContent = formatDate(photo.date);
-    if (photo.url) {
-      dialogImage.src = photo.url;
-      dialogImage.alt = photo.caption || "A favorite memory";
-      dialogImage.hidden = false;
-      dialogPlaceholder.hidden = true;
-    } else {
-      dialogImage.removeAttribute("src");
-      dialogImage.hidden = true;
-      dialogPlaceholder.hidden = false;
-    }
-    photoDialog.showModal();
-  }
-
-  function createPhotoCard(photo) {
+  SCRAPBOOK_PHOTOS.forEach((photo, index) => {
     const card = document.createElement("article");
-    card.className = "gallery-card";
+    card.className = `scrapbook-card ${photo.layout}`;
 
     const view = document.createElement("button");
     view.type = "button";
-    view.className = "gallery-card-view";
-    view.setAttribute("aria-label", `Enlarge ${photo.caption || "A little moment"}`);
-    if (photo.url) {
-      const image = document.createElement("img");
-      image.src = photo.url;
-      image.alt = photo.caption || "A favorite memory";
-      view.append(image);
-    } else {
-      const placeholder = document.createElement("div");
-      placeholder.className = "card-placeholder";
-      placeholder.textContent = "PHOTO";
-      view.append(placeholder);
-    }
+    view.className = "scrapbook-card-view";
+    view.setAttribute("aria-label", `Enlarge ${photo.caption}`);
 
-    const figcaption = document.createElement("span");
-    figcaption.className = "gallery-card-caption";
-    const title = document.createElement("h2");
-    title.textContent = photo.caption || "A little moment";
-    const date = document.createElement("p");
-    date.textContent = formatDate(photo.date);
-    figcaption.append(title, date);
-    view.append(figcaption);
-    view.addEventListener("click", () => openPhoto(photo));
+    const image = document.createElement("img");
+    image.src = `${PHOTO_BASE_URL}/images/${photo.id}.jpeg`;
+    image.alt = photo.caption;
+    image.loading = index < 6 ? "eager" : "lazy";
+    image.addEventListener("error", () => {
+      image.src = photoPlaceholder(index + 1, photo.caption);
+    }, { once: true });
 
-    const actions = document.createElement("div");
-    actions.className = "gallery-card-actions";
-    const edit = document.createElement("button");
-    edit.type = "button";
-    edit.textContent = "Edit";
-    edit.addEventListener("click", () => {
-      editingId = photo.id;
-      document.querySelector("#edit-caption").value = photo.caption || "";
-      document.querySelector("#edit-date").value = photo.date || "";
-      document.querySelector("#edit-status").textContent = "";
-      editDialog.showModal();
+    const caption = document.createElement("span");
+    caption.className = "scrapbook-card-caption";
+    caption.innerHTML = `<h2>${photo.caption}</h2><p>${photo.date}</p>`;
+    view.append(image, caption);
+    view.addEventListener("click", () => {
+      dialogImage.src = image.src;
+      dialogImage.alt = photo.caption;
+      dialogCaption.textContent = photo.caption;
+      dialogDate.textContent = photo.date;
+      dialog.showModal();
     });
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.textContent = "Delete";
-    remove.addEventListener("click", async () => {
-      if (!window.confirm("Delete this picture permanently?")) return;
-      remove.disabled = true;
-      try {
-        const response = await fetch(`/api/photos/${encodeURIComponent(photo.id)}`, {
-          method: "DELETE",
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "This photo could not be deleted.");
-        await resync();
-      } catch (error) {
-        window.alert(error.message);
-        remove.disabled = false;
-      }
-    });
-    actions.append(edit, remove);
-    card.append(view, actions);
-    return card;
-  }
 
-  async function resync() {
-    const response = await fetch("/api/photos", { cache: "no-store" });
-    if (!response.ok) throw new Error("The album could not be opened.");
-    const photos = await response.json();
-    grid.querySelectorAll(".gallery-card").forEach((card) => card.remove());
-    count.textContent = `${photos.length} little ${photos.length === 1 ? "memory" : "memories"}`;
-    if (photos.length) empty.hidden = true;
-    else empty.hidden = false;
-    photos.forEach((photo) => grid.append(createPhotoCard(photo)));
-  }
-
-  async function convertToJpeg(file) {
-    if (file.type === "image/jpeg") return file;
-    const bitmap = await createImageBitmap(file);
-    const maxDimension = 2400;
-    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const context = canvas.getContext("2d");
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    return new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (!blob) return reject(new Error("This image could not be converted."));
-        resolve(new File([blob], "memory.jpeg", { type: "image/jpeg" }));
-      }, "image/jpeg", 0.88);
-    });
-  }
-
-  let selectedFile = null;
-  const uploadPhoto = document.querySelector("#upload-photo");
-  const uploadPreview = document.querySelector("#upload-preview");
-  const uploadPlaceholder = document.querySelector("#upload-placeholder");
-  const uploadSave = document.querySelector("#upload-save");
-  const uploadStatus = document.querySelector("#upload-status");
-  const uploadCaption = document.querySelector("#upload-caption");
-  const uploadDate = document.querySelector("#upload-date");
-
-  function updateUploadButton() {
-    uploadSave.disabled = !selectedFile || !uploadCaption.value.trim() || !uploadDate.value;
-  }
-  uploadCaption.addEventListener("input", updateUploadButton);
-  uploadDate.addEventListener("input", updateUploadButton);
-  uploadPhoto.addEventListener("change", async () => {
-    const file = uploadPhoto.files[0];
-    if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      uploadStatus.textContent = "Please choose a JPG, PNG, or WEBP image.";
-      selectedFile = null;
-      updateUploadButton();
-      return;
-    }
-    if (file.size > 15 * 1024 * 1024) {
-      uploadStatus.textContent = "That picture is larger than 15 MB.";
-      selectedFile = null;
-      updateUploadButton();
-      return;
-    }
-    try {
-      uploadStatus.textContent = "Preparing this picture...";
-      selectedFile = await convertToJpeg(file);
-      uploadPreview.src = URL.createObjectURL(selectedFile);
-      uploadPreview.hidden = false;
-      uploadPlaceholder.hidden = true;
-      uploadStatus.textContent = "This picture is ready to save.";
-      updateUploadButton();
-    } catch (error) {
-      selectedFile = null;
-      uploadStatus.textContent = error.message;
-      updateUploadButton();
-    }
+    card.append(view);
+    grid.append(card);
   });
 
-  document.querySelector("#upload-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!selectedFile) return;
-    const formData = new FormData();
-    formData.append("photo", selectedFile, "memory.jpeg");
-    formData.append("caption", uploadCaption.value);
-    formData.append("date", uploadDate.value);
-
-    uploadSave.disabled = true;
-    uploadStatus.textContent = "Tucking this one away...";
-    const progress = document.querySelector("#upload-progress");
-    progress.hidden = false;
-    progress.value = 0;
-
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/upload");
-    xhr.upload.addEventListener("progress", (progressEvent) => {
-      if (progressEvent.lengthComputable) {
-        progress.value = Math.round((progressEvent.loaded / progressEvent.total) * 100);
-      }
-    });
-    xhr.addEventListener("load", async () => {
-      let result = {};
-      try { result = JSON.parse(xhr.responseText); } catch {}
-      if (xhr.status < 200 || xhr.status >= 300) {
-        uploadStatus.textContent = result.error || "This memory could not be saved.";
-        uploadSave.disabled = false;
-        progress.hidden = true;
-        return;
-      }
-      uploadDialog.close();
-      await resync();
-    });
-    xhr.addEventListener("error", () => {
-      uploadStatus.textContent = "The upload connection failed.";
-      uploadSave.disabled = false;
-      progress.hidden = true;
-    });
-    xhr.send(formData);
+  document.querySelector("#dialog-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
   });
-
-  document.querySelector("#open-upload-dialog").addEventListener("click", () => uploadDialog.showModal());
-  document.querySelector("#empty-add-button").addEventListener("click", () => uploadDialog.showModal());
-  document.querySelector("#upload-close").addEventListener("click", () => uploadDialog.close());
-  document.querySelector("#edit-close").addEventListener("click", () => editDialog.close());
-  document.querySelector("#dialog-close").addEventListener("click", () => photoDialog.close());
-  photoDialog.addEventListener("click", (event) => {
-    if (event.target === photoDialog) photoDialog.close();
-  });
-  uploadDialog.addEventListener("click", (event) => {
-    if (event.target === uploadDialog) uploadDialog.close();
-  });
-  editDialog.addEventListener("click", (event) => {
-    if (event.target === editDialog) editDialog.close();
-  });
-
-  document.querySelector("#edit-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const status = document.querySelector("#edit-status");
-    status.textContent = "Saving changes...";
-    try {
-      const response = await fetch(`/api/photos/${encodeURIComponent(editingId)}`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          caption: document.querySelector("#edit-caption").value,
-          date: document.querySelector("#edit-date").value,
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "This memory could not be updated.");
-      editDialog.close();
-      await resync();
-    } catch (error) {
-      status.textContent = error.message;
-    }
-  });
-
-  try {
-    await resync();
-  } catch (error) {
-    count.textContent = error.message;
-  }
 }
 
-loadGallery();
+loadScrapbook();
