@@ -47,6 +47,14 @@ function sessionCookie(request, value) {
   return `love_session=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure ? "; Secure" : ""}`;
 }
 
+function noStoreHeaders(extraHeaders = {}) {
+  return {
+    "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
+    "pragma": "no-cache",
+    ...extraHeaders,
+  };
+}
+
 async function getMetadata(env, origin) {
   const metadataObject = await env.PHOTOS_BUCKET.get(METADATA_KEY);
   if (metadataObject) {
@@ -153,14 +161,20 @@ export default {
     if (url.pathname === "/api/photos") return handlePhotos(request, env);
 
     if (url.pathname === "/login" || url.pathname === "/login.html") {
-      if (url.pathname === "/login") {
-        const loginRequest = new Request(`${url.origin}/login.html`, request);
-        return env.ASSETS.fetch(loginRequest);
-      }
+      const loginPath = url.pathname === "/login" ? "/login.html" : url.pathname;
+      const loginRequest = new Request(`${url.origin}${loginPath}`, request);
+      const loginResponse = await env.ASSETS.fetch(loginRequest);
+      return new Response(loginResponse.body, {
+        status: loginResponse.status,
+        headers: noStoreHeaders(Object.fromEntries(loginResponse.headers)),
+      });
+    }
+
+    if (url.pathname.startsWith("/static/")) {
       return env.ASSETS.fetch(request);
     }
 
-    if (!url.pathname.startsWith("/static/")) {
+    {
       const cookieHeader = request.headers.get("cookie") || "";
       const cookie = cookieHeader
         .split(";")
@@ -168,9 +182,17 @@ export default {
         .find((part) => part.startsWith("love_session="))
         ?.slice("love_session=".length);
       if (!(await verifySignedCookie(cookie, env.SITE_ACCESS_SECRET))) {
-        return Response.redirect(`${url.origin}/login`, 302);
+        return new Response(null, {
+          status: 302,
+          headers: noStoreHeaders({ location: `${url.origin}/login` }),
+        });
       }
     }
-    return env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(request);
+    const headers = noStoreHeaders(Object.fromEntries(assetResponse.headers));
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      headers,
+    });
   },
 };
