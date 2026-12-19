@@ -11,6 +11,8 @@ def require_anniversary():
         "/login",
         "/api/login",
         "/api/logout",
+        "/api/upload",
+        "/api/photos",
         "/static/",
     )
     if any(request.path.startswith(path) for path in public_paths):

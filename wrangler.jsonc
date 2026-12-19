@@ -14,6 +14,13 @@
       "bucket_name": "shc-photos"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "shc_photos_metadata",
+      "database_name": "shc-photos-metadata",
+      "database_id": "6a1d9001-c729-496b-b6b0-ad7b9155fbb4"
+    }
+  ],
   "observability": {
     "enabled": true
   }

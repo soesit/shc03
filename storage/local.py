@@ -68,6 +68,36 @@ class LocalPhotoStorage:
             raise
         return self._with_public_url(record)
 
+    def update_photo(self, photo_id, updates):
+        photos = self._load_uploaded_photos()
+        record = next((photo for photo in photos if photo["id"] == photo_id), None)
+        if record is None:
+            return None
+        if "caption" in updates:
+            record["caption"] = updates["caption"]
+        if "date" in updates:
+            record["date"] = updates["date"]
+        with self.data_file.open("w", encoding="utf-8") as photo_file:
+            json.dump(photos, photo_file, ensure_ascii=False, indent=2)
+        return self._with_public_url(record)
+
+    def delete_photo(self, photo_id):
+        photos = self._load_uploaded_photos()
+        record = next((photo for photo in photos if photo["id"] == photo_id), None)
+        if record is None:
+            return True
+        destination = self.upload_dir / record["filename"]
+        if destination.exists():
+            destination.unlink()
+        with self.data_file.open("w", encoding="utf-8") as photo_file:
+            json.dump(
+                [photo for photo in photos if photo["id"] != photo_id],
+                photo_file,
+                ensure_ascii=False,
+                indent=2,
+            )
+        return True
+
     def _with_public_url(self, photo):
         public_photo = dict(photo)
         public_photo["url"] = "{}/{}".format(

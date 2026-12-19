@@ -59,3 +59,20 @@ python build_static.py
 The output is written to `build-static/`. It includes demo gallery data and disables uploads because static hosting has no API. Deploy that folder to GitHub Pages or Cloudflare Pages.
 
 When a provider-specific storage adapter is added, keep the same JSON response shape and switch adapters in `app.py` rather than changing the frontend. Cloudflare R2 implementation is intentionally not enabled in `storage/r2.py` until R2 credentials or bindings are configured.
+# Cloudflare gallery storage
+
+The live `shc03` Worker uses:
+
+- D1 binding `shc_photos_metadata` to the `shc-photos-metadata` database for photo metadata.
+- R2 binding `PHOTOS_BUCKET` to the `shc-photos` bucket for image objects under `images/<id>.jpeg`.
+- Secret `SITE_ACCESS_SECRET` for signed session cookies. If unset, the Worker uses its local anniversary-derived fallback secret.
+
+Apply the D1 migration with:
+
+```bash
+npx wrangler d1 execute shc-photos-metadata --remote --file=migrations/0001_create_photos.sql
+python3 build_static.py
+npx wrangler deploy
+```
+
+The static `photos.json` file is demo/fallback data only. Live gallery records come from D1 and are never overwritten by `build-static` assets. Existing R2 `photos.json` records are imported into D1 on the first authenticated metadata read.

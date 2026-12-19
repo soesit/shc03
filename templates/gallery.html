@@ -10,14 +10,14 @@
     <p class="chapter-kicker">the collected days</p>
     <h1>All our <em>pictures.</em></h1>
     <p id="gallery-count">0 little memories</p>
-    <a class="gallery-add-button" href="/add">Add a picture <span>＋</span></a>
+    <button class="gallery-add-button" id="open-upload-dialog" type="button">Add picture <span>＋</span></button>
   </header>
   <section class="gallery-grid" id="gallery-grid" aria-live="polite">
     <div class="gallery-empty" id="gallery-empty">
       <span>♡</span>
       <h2>A page waiting for us</h2>
       <p>There are no pictures here yet.</p>
-      <a class="button button-filled" href="/add">Add the first one <b>＋</b></a>
+      <button class="button button-filled" id="empty-add-button" type="button">Add the first one <b>＋</b></button>
     </div>
   </section>
 
@@ -31,6 +31,46 @@
       <p class="dialog-date" id="dialog-date"></p>
       <p class="dialog-caption" id="dialog-caption"></p>
     </div>
+  </dialog>
+
+  <dialog class="crud-dialog" id="upload-dialog" aria-labelledby="upload-title">
+    <button class="dialog-close" id="upload-close" type="button" aria-label="Close upload dialog">×</button>
+    <form id="upload-form">
+      <h2 id="upload-title">Add a little <em>moment.</em></h2>
+      <label class="upload-dropzone" for="upload-photo">
+        <input id="upload-photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+        <img id="upload-preview" alt="Selected photo preview" hidden>
+        <span id="upload-placeholder">Choose a JPEG, PNG, or WEBP · 15 MB max</span>
+      </label>
+      <label>
+        <span>A few words</span>
+        <textarea id="upload-caption" maxlength="180" required></textarea>
+      </label>
+      <label>
+        <span>The date</span>
+        <input id="upload-date" type="date" required>
+      </label>
+      <progress id="upload-progress" max="100" value="0" hidden></progress>
+      <p class="crud-status" id="upload-status" aria-live="polite"></p>
+      <button class="button button-filled" id="upload-save" type="submit" disabled>Save this memory <span>→</span></button>
+    </form>
+  </dialog>
+
+  <dialog class="crud-dialog edit-dialog" id="edit-dialog" aria-labelledby="edit-title">
+    <button class="dialog-close" id="edit-close" type="button" aria-label="Close edit dialog">×</button>
+    <form id="edit-form">
+      <h2 id="edit-title">Edit this <em>moment.</em></h2>
+      <label>
+        <span>A few words</span>
+        <textarea id="edit-caption" maxlength="180" required></textarea>
+      </label>
+      <label>
+        <span>The date</span>
+        <input id="edit-date" type="date" required>
+      </label>
+      <p class="crud-status" id="edit-status" aria-live="polite"></p>
+      <button class="button button-filled" type="submit">Save changes <span>→</span></button>
+    </form>
   </dialog>
 </main>
 {% endblock %}
