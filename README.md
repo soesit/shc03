@@ -7,6 +7,7 @@ A Dockerized Flask scrapbook styled as a cream, green, purple, and pink love let
 - `/` - scrolling collage and love-letter introduction
 - `/gallery` - all uploaded pictures
 - `/add` - upload a picture with an optional caption and date
+- `/login` - anniversary date gate
 
 The backend is split by responsibility:
 

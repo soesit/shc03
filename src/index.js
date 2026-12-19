@@ -10,10 +10,10 @@ function json(value, status = 200, extraHeaders = {}) {
 }
 
 async function hmacSecret(secret) {
-  if (!secret) throw new Error("SITE_ACCESS_SECRET is not configured");
+  const signingSecret = secret || `anniversary-signing-${ANNIVERSARY}`;
   return crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(secret),
+    new TextEncoder().encode(signingSecret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign", "verify"],
@@ -70,9 +70,6 @@ async function handleLogin(request, env) {
   const anniversary = String(form.get("anniversary") || "").replace(/\D/g, "");
   if (anniversary !== ANNIVERSARY) {
     return json({ error: "That date is not quite right. Try again, love." }, 401);
-  }
-  if (!env.SITE_ACCESS_SECRET) {
-    return json({ error: "The site's access secret is not configured." }, 500);
   }
   const value = "anniversary-verified";
   const signature = await sign(value, env.SITE_ACCESS_SECRET);
