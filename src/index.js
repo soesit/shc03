@@ -160,11 +160,44 @@ async function handleLogout(request) {
   );
 }
 
+async function handlePhotoDelete(request, env, id) {
+  const cookieHeader = request.headers.get("cookie") || "";
+  const cookie = cookieHeader
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("love_session="))
+    ?.slice("love_session=".length);
+  if (!(await verifySignedCookie(cookie, env.SITE_ACCESS_SECRET))) {
+    return json({ error: "Please enter our anniversary date first." }, 401);
+  }
+
+  const origin = new URL(request.url).origin;
+  const metadata = await getMetadata(env, origin);
+  const photo = metadata.find((item) => item.id === id);
+  if (!photo) return json({ error: "Photo not found." }, 404);
+
+  if (photo.url) {
+    const imageUrl = new URL(photo.url);
+    const objectKey = imageUrl.pathname.replace(/^\/+/, "");
+    await env.PHOTOS_BUCKET.delete(objectKey);
+  }
+
+  await env.PHOTOS_BUCKET.put(
+    METADATA_KEY,
+    JSON.stringify(metadata.filter((item) => item.id !== id), null, 2),
+  );
+  return json({ ok: true });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/login") return handleLogin(request, env);
     if (url.pathname === "/api/logout") return handleLogout(request);
+    if (url.pathname.startsWith("/api/photos/") && request.method === "DELETE") {
+      const id = decodeURIComponent(url.pathname.slice("/api/photos/".length));
+      return handlePhotoDelete(request, env, id);
+    }
     if (url.pathname === "/api/photos") return handlePhotos(request, env);
 
     if (url.pathname === "/login" || url.pathname === "/login.html") {
