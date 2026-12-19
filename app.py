@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-from flask import Flask
+from flask import Flask, jsonify, redirect, request, session
 
 from routes.pages import pages
 from routes.photos import photos_api
@@ -12,7 +12,10 @@ from storage.local import LocalPhotoStorage
 
 def create_app():
     app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024
+    app.secret_key = os.environ.get("SECRET_KEY") or "local-development-only-change-me"
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["MAX_CONTENT_LENGTH"] = 15 * 1024 * 1024
     app.config["API_BASE"] = os.environ.get("API_BASE", "/api")
     app.config["PHOTO_BASE_URL"] = os.environ.get(
         "PHOTO_BASE_URL",
@@ -45,7 +48,7 @@ def create_app():
 
     @app.errorhandler(413)
     def upload_too_large(_error):
-        return {"error": "That photo is larger than 12 MB."}, 413
+        return {"error": "That photo is larger than 15 MB."}, 413
 
     return app
 

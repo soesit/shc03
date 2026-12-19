@@ -26,14 +26,17 @@ def main():
 
     app = create_app()
     app.config["TESTING"] = True
-    app.config["API_BASE"] = "./static/data"
+    app.config["API_BASE"] = "/api"
     app.config["STATIC_BUILD"] = True
 
     client = app.test_client()
+    with client.session_transaction() as test_session:
+        test_session["anniversary_verified"] = True
     pages = {
         "/": "index.html",
         "/gallery": "gallery.html",
         "/add": "add.html",
+        "/login": "login.html",
     }
 
     for route, filename in pages.items():
@@ -44,11 +47,9 @@ def main():
         html = html.replace('href="/"', 'href="./index.html"')
         html = html.replace('href="/gallery"', 'href="./gallery.html"')
         html = html.replace('href="/add"', 'href="./add.html"')
+        html = html.replace('href="/login"', 'href="./login.html"')
         html = html.replace('href="/static/', 'href="./static/')
         html = html.replace('src="/static/', 'src="./static/')
-        html = html.replace('"apiBase": "/api"', '"apiBase": "./static/data"')
-        if filename == "add.html":
-            html = html.replace('"uploadsEnabled": true', '"uploadsEnabled": false')
         (OUTPUT / filename).write_text(html, encoding="utf-8")
 
     print("Static preview built in {}".format(OUTPUT))

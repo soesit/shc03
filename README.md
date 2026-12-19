@@ -38,7 +38,7 @@ python app.py
 - Edit the collage text and placeholders in `templates/index.html`.
 - Edit the sample palette variables in `static/css/base.css`.
 - Change the scrolling reveal behavior in `static/js/collage.js`.
-- Replace the “PHOTO” placeholders with real images later; the uploader already supports JPG, PNG, GIF, and WEBP files up to 12 MB.
+- Replace the “PHOTO” placeholders with real images later; the uploader supports JPG, PNG, and WEBP files up to 15 MB and converts them to JPEG.
 
 ## Portable deployment
 

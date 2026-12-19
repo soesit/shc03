@@ -15,27 +15,61 @@ if (!uploadsEnabled) {
 }
 
 let selectedFile = null;
+let uploadFilename = "memory.jpg";
 
-function chooseFile(file) {
+async function convertToJpeg(file) {
+  if (file.type === "image/jpeg") return file;
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const maxDimension = 2400;
+  const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error("This image could not be converted."));
+        return;
+      }
+      resolve(new File([blob], "memory.jpg", { type: "image/jpeg" }));
+    }, "image/jpeg", 0.88);
+  });
+}
+
+async function chooseFile(file) {
   if (!file) return;
-  if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) {
-    status.textContent = "Please choose a JPG, PNG, GIF, or WEBP image.";
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    status.textContent = "Please choose a JPG, PNG, or WEBP image.";
     status.className = "form-status error";
     return;
   }
-  if (file.size > 12 * 1024 * 1024) {
-    status.textContent = "That picture is larger than 12 MB.";
+  if (file.size > 15 * 1024 * 1024) {
+    status.textContent = "That picture is larger than 15 MB.";
     status.className = "form-status error";
     return;
   }
 
-  selectedFile = file;
-  saveButton.disabled = false;
-  status.textContent = "This picture is ready to save.";
-  status.className = "form-status";
-  preview.src = URL.createObjectURL(file);
-  preview.hidden = false;
-  emptyPreview.hidden = true;
+  try {
+    status.textContent = "Preparing this picture...";
+    selectedFile = await convertToJpeg(file);
+    uploadFilename = "memory.jpg";
+    saveButton.disabled = false;
+    status.textContent = "This picture is ready to save as JPG.";
+    status.className = "form-status";
+    preview.src = URL.createObjectURL(selectedFile);
+    preview.hidden = false;
+    emptyPreview.hidden = true;
+  } catch (error) {
+    selectedFile = null;
+    saveButton.disabled = true;
+    status.textContent = error.message;
+    status.className = "form-status error";
+  }
 }
 
 fileInput.addEventListener("change", () => chooseFile(fileInput.files[0]));
@@ -63,7 +97,7 @@ form.addEventListener("submit", async (event) => {
   if (!selectedFile) return;
 
   const formData = new FormData();
-  formData.append("photo", selectedFile);
+  formData.append("photo", selectedFile, uploadFilename);
   formData.append("caption", document.querySelector("#caption-input").value);
   formData.append("date", document.querySelector("#date-input").value);
   saveButton.disabled = true;

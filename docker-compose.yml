@@ -8,6 +8,7 @@ services:
       - .:/app
     environment:
       SCRAPBOOK_DEBUG: "1"
+      SECRET_KEY: "local-development-only-change-me"
       API_BASE: "/api"
       PHOTO_BASE_URL: "https://photos.sydneychrome.com"
       STORAGE_BACKEND: "local"

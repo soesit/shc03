@@ -24,9 +24,20 @@ async function loadGallery() {
     if (event.target === dialog) dialog.close();
   });
 
+  function formatDate(dateValue) {
+    if (!dateValue) return "saved with love";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) return dateValue;
+    const [year, month, day] = dateValue.split("-").map(Number);
+    return new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(new Date(year, month - 1, day));
+  }
+
   function openPhoto(photo) {
     dialogCaption.textContent = photo.caption || "A little moment";
-    dialogDate.textContent = photo.date || "saved with love";
+    dialogDate.textContent = formatDate(photo.date);
     if (photo.url) {
       dialogImage.src = resolvePhotoUrl(photo.url);
       dialogImage.alt = photo.caption || "A favorite memory";
@@ -63,7 +74,7 @@ async function loadGallery() {
     const title = document.createElement("h2");
     title.textContent = photo.caption || "A little moment";
     const date = document.createElement("p");
-    date.textContent = photo.date || "saved with love";
+    date.textContent = formatDate(photo.date);
     figcaption.append(title, date);
     card.append(figcaption);
     card.addEventListener("click", () => openPhoto(photo));

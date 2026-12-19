@@ -23,9 +23,20 @@
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="/gallery">View all</a>
         <a class="nav-add" href="/add">Add a picture <span>＋</span></a>
+        <a href="/login" id="logout-link">Lock</a>
       </nav>
     </header>
     {% block content %}{% endblock %}
     {% block scripts %}{% endblock %}
+    <script>
+      const logoutLink = document.querySelector("#logout-link");
+      if (logoutLink) {
+        logoutLink.addEventListener("click", async (event) => {
+            event.preventDefault();
+          await fetch("/api/logout", { method: "POST" });
+          window.location.href = "/login";
+        });
+      }
+    </script>
   </body>
 </html>

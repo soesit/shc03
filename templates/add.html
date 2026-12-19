@@ -13,12 +13,12 @@
 
   <form class="memory-form reveal" id="memory-form">
     <label class="dropzone" id="dropzone" for="photo-input">
-      <input id="photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/gif,image/webp" required>
+      <input id="photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
       <img id="preview-image" alt="Selected photo preview" hidden>
       <div class="dropzone-empty" id="dropzone-empty">
         <span class="drop-heart">♡</span>
         <strong>Choose a picture</strong>
-        <small>JPG, PNG, GIF or WEBP · 12 MB max</small>
+        <small>JPG, PNG or WEBP · 15 MB max · converted to JPG</small>
       </div>
     </label>
 
@@ -28,8 +28,8 @@
         <textarea id="caption-input" name="caption" maxlength="180" placeholder="Write something you will want to remember..."></textarea>
       </label>
       <label>
-        <span>The date <i>(optional)</i></span>
-        <input id="date-input" name="date" type="text" maxlength="40" placeholder="June 12, 2026">
+        <span>The date</span>
+        <input id="date-input" name="date" type="date" required>
       </label>
       <p class="form-status" id="form-status" aria-live="polite"></p>
       <button class="button button-filled" id="save-button" type="submit" disabled>Save this memory <span>→</span></button>

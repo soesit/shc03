@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}A Little Secret{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="login-page">
+  <form class="login-card" id="login-form">
+    <span class="login-heart" aria-hidden="true">♡</span>
+    <p class="chapter-kicker">just for us</p>
+    <h1>When did our story<br><em>begin?</em></h1>
+    <label for="anniversary-input">Enter our anniversary date</label>
+    <input
+      id="anniversary-input"
+      name="anniversary"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      maxlength="8"
+      placeholder="MMDDYYYY"
+      aria-describedby="login-status"
+      required
+    >
+    <p class="login-status" id="login-status" aria-live="polite"></p>
+    <button class="button button-filled" type="submit">Open our little corner <span>→</span></button>
+  </form>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login.js') }}" defer></script>
+{% endblock %}

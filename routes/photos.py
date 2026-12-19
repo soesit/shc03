@@ -1,11 +1,32 @@
 """Photo storage and JSON API."""
 
+import secrets
+
 from flask import Blueprint, current_app, jsonify, request
 from werkzeug.utils import secure_filename
 from werkzeug.datastructures import FileStorage
 
 photos_api = Blueprint("photos_api", __name__)
-ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+
+
+@photos_api.post("/api/login")
+def login():
+    from flask import session
+
+    anniversary = request.form.get("anniversary", "").strip()
+    if not secrets.compare_digest(anniversary, "09282026"):
+        return jsonify(error="That date is not quite right. Try again, love."), 401
+    session.clear()
+    session["anniversary_verified"] = True
+    return jsonify(ok=True)
+
+
+@photos_api.post("/api/logout")
+def logout():
+    from flask import session
+
+    session.clear()
+    return jsonify(ok=True)
 
 
 @photos_api.get("/api/photos")

@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shc03",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "build-static",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS_BUCKET",
+      "bucket_name": "shc-photos"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
