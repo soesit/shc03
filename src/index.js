@@ -230,6 +230,27 @@ export default {
         });
       }
     }
+
+    if (
+      url.pathname === "/gallery" ||
+      url.pathname === "/gallery/" ||
+      url.pathname === "/gallery.html"
+    ) {
+      const assetResponse = await env.ASSETS.fetch(`${url.origin}/gallery.html`);
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        headers: noStoreHeaders(Object.fromEntries(assetResponse.headers)),
+      });
+    }
+
+    if (url.pathname === "/add" || url.pathname === "/add/" || url.pathname === "/add.html") {
+      const assetResponse = await env.ASSETS.fetch(`${url.origin}/add.html`);
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        headers: noStoreHeaders(Object.fromEntries(assetResponse.headers)),
+      });
+    }
+
     const assetResponse = await env.ASSETS.fetch(request);
     const headers = noStoreHeaders(Object.fromEntries(assetResponse.headers));
     return new Response(assetResponse.body, {
