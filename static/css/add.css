@@ -26,6 +26,11 @@
   overflow: hidden;
 }
 .dropzone.dragging { background: #e4ebdf; border-color: var(--green); }
+@keyframes preview-in {
+  from { opacity: 0; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+#preview-image:not([hidden]) { animation: preview-in .28s ease both; }
 .dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .dropzone-empty { display: grid; justify-items: center; gap: 8px; }
 .drop-heart { color: var(--pink); font: 32px var(--serif); }

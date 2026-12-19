@@ -16,6 +16,19 @@ if (!uploadsEnabled) {
 
 let selectedFile = null;
 let uploadFilename = "memory.jpg";
+const captionInput = document.querySelector("#caption-input");
+const dateInput = document.querySelector("#date-input");
+
+function updateSaveButton() {
+  saveButton.disabled =
+    !selectedFile ||
+    !dateInput.value ||
+    !captionInput.value.trim() ||
+    !uploadsEnabled;
+}
+
+captionInput.addEventListener("input", updateSaveButton);
+dateInput.addEventListener("input", updateSaveButton);
 
 async function convertToJpeg(file) {
   if (file.type === "image/jpeg") return file;
@@ -58,7 +71,7 @@ async function chooseFile(file) {
     status.textContent = "Preparing this picture...";
     selectedFile = await convertToJpeg(file);
     uploadFilename = "memory.jpg";
-    saveButton.disabled = false;
+    updateSaveButton();
     status.textContent = "This picture is ready to save as JPG.";
     status.className = "form-status";
     preview.src = URL.createObjectURL(selectedFile);
