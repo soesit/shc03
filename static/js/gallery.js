@@ -5,6 +5,34 @@ const PHOTO_LAYOUTS = [
   "layout-16", "layout-17", "layout-18", "layout-19", "layout-20",
 ];
 
+const PHOTO_BASE_URL = "https://photos.sydneychrome.com";
+
+/*
+ * Curated gallery manifest.
+ * Add only the R2 filenames you want shown:
+ * {
+ *   filename: "IMG_goat2.jpeg",
+ *   caption: "The goat adventure",
+ *   date: "October 4, 2026",
+ *   layout: "layout-1",
+ * }
+ *
+ * Automatic R2 bucket listing remains available in /api/photos, but this
+ * scrapbook does not call that API and therefore only shows this array.
+ */
+const SCRAPBOOK_PHOTOS = [
+  { filename: "IMG_zoinks.jpeg", caption: "A favorite day", date: "", layout: "layout-1" },
+  { filename: "IMG_tree_hugger.jpeg", caption: "The little moments", date: "", layout: "layout-2" },
+  { filename: "IMG_td_dunes.jpeg", caption: "Somewhere together", date: "", layout: "layout-3" },
+  { filename: "IMG_tc.jpeg", caption: "Just us", date: "", layout: "layout-4" },
+  { filename: "IMG_goat3.jpeg", caption: "One of our adventures", date: "", layout: "layout-5" },
+  { filename: "IMG_goat2.jpeg", caption: "Moments before disaster", date: "November 11", layout: "layout-6" },
+  { filename: "IMG_goat1.jpeg", caption: "The beginning", date: "", layout: "layout-7" },
+  { filename: "IMG_tc_dinner.jpeg", caption: "Dinner together", date: "", layout: "layout-8" },
+  { filename: "IMG_hl_close.jpeg", caption: "A little closer", date: "", layout: "layout-9" },
+  { filename: "IMG_bigmoney.jpeg", caption: "A good ordinary day", date: "", layout: "layout-10" },
+];
+
 function photoPlaceholder(number, caption) {
   const text = String(number).padStart(2, "0");
   const svg = `
@@ -26,15 +54,7 @@ async function loadScrapbook() {
   const dialogCaption = document.querySelector("#dialog-caption");
   const dialogDate = document.querySelector("#dialog-date");
 
-  let photos = [];
-  try {
-    const response = await fetch("/api/photos", { cache: "no-store" });
-    if (!response.ok) throw new Error("Could not load photos.");
-    photos = await response.json();
-  } catch (error) {
-    count.textContent = error.message;
-    return;
-  }
+  const photos = SCRAPBOOK_PHOTOS;
 
   count.textContent = `${photos.length} little ${photos.length === 1 ? "memory" : "memories"}`;
 
@@ -48,7 +68,7 @@ async function loadScrapbook() {
     view.setAttribute("aria-label", `Enlarge ${photo.caption || photo.filename || "photo"}`);
 
     const image = document.createElement("img");
-    image.src = photo.url;
+    image.src = `${PHOTO_BASE_URL}/images/${encodeURIComponent(photo.filename)}`;
     image.alt = photo.caption || photo.filename || "A favorite memory";
     image.loading = index < 6 ? "eager" : "lazy";
     image.addEventListener("error", () => {
