@@ -63,50 +63,47 @@ function noStoreHeaders(extraHeaders = {}) {
 }
 
 async function getMetadata(env, origin) {
-  const count = await env.shc_photos_metadata
-    .prepare("SELECT COUNT(*) AS count FROM photos")
-    .first("count");
-  if (Number(count) > 0) {
-    const result = await env.shc_photos_metadata
-      .prepare(
-        "SELECT id, key, url, caption, date, createdAt, updatedAt FROM photos ORDER BY createdAt DESC",
-      )
-      .all();
-    return result.results || [];
-  }
-
-  const metadataObject = await env.PHOTOS_BUCKET.get(METADATA_KEY);
-  if (!metadataObject) return [];
-  try {
-    const legacy = JSON.parse(await metadataObject.text());
-    if (!Array.isArray(legacy)) return [];
-    const now = new Date().toISOString();
-    const statements = legacy
-      .filter((photo) => photo && photo.id && photo.url)
-      .map((photo) => {
-        const key = new URL(photo.url).pathname.replace(/^\/+/, "");
-        return env.shc_photos_metadata.prepare(
-          "INSERT OR IGNORE INTO photos (id, key, url, caption, date, createdAt, updatedAt) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-        ).bind(
-          String(photo.id),
-          key,
-          String(photo.url),
-          String(photo.caption || ""),
-          String(photo.date || ""),
-          now,
-          now,
-        );
-      });
-    if (statements.length) await env.shc_photos_metadata.batch(statements);
-  } catch {
-    return [];
-  }
-  const migrated = await env.shc_photos_metadata
+  const metadataResult = await env.shc_photos_metadata
     .prepare(
-      "SELECT id, key, url, caption, date, createdAt, updatedAt FROM photos ORDER BY createdAt DESC",
+      "SELECT id, key, url, caption, date, createdAt, updatedAt FROM photos",
     )
     .all();
-  return migrated.results || [];
+  const metadataByKey = new Map(
+    (metadataResult.results || []).map((photo) => [photo.key, photo]),
+  );
+
+  const imageKeys = [];
+  let cursor;
+  do {
+    const listing = await env.PHOTOS_BUCKET.list({
+      prefix: "images/",
+      cursor,
+      include: ["customMetadata"],
+    });
+    for (const object of listing.objects) {
+      if (/\.(jpe?g|png|webp)$/i.test(object.key)) imageKeys.push(object);
+    }
+    cursor = listing.truncated ? listing.cursor : undefined;
+  } while (cursor);
+
+  imageKeys.sort((a, b) => b.uploaded - a.uploaded);
+  return imageKeys.map((object, index) => {
+    const key = object.key;
+    const encodedKey = key.split("/").map(encodeURIComponent).join("/");
+    const metadata = metadataByKey.get(key);
+    const filename = key.split("/").pop();
+    return {
+      id: metadata?.id || filename,
+      key,
+      filename,
+      url: `${PHOTO_BASE_URL}/${encodedKey}`,
+      caption: metadata?.caption || filename.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
+      date: metadata?.date || "",
+      createdAt: metadata?.createdAt || object.uploaded.toISOString(),
+      updatedAt: metadata?.updatedAt || object.uploaded.toISOString(),
+      layout: `layout-${((index % 20) + 1)}`,
+    };
+  });
 }
 
 async function handleLogin(request, env) {
