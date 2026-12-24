@@ -23,14 +23,13 @@ const PHOTO_BASE_URL = "https://photos.sydneychrome.com";
 const SCRAPBOOK_PHOTOS = [
   { filename: "IMG_zoinks.jpeg", caption: "Assume the Position", date: "", layout: "layout-1" },
   { filename: "IMG_tree_hugger.jpeg", caption: "Big Ole Tree", date: "November 4, 2026", layout: "layout-2" },
-  { filename: "IMG_td_dunes.jpeg", caption: "Somewhere together", date: "", layout: "layout-3" },
-  { filename: "IMG_tc.jpeg", caption: "Just us", date: "", layout: "layout-4" },
+  { filename: "IMG_td_dunes.jpeg", caption: "Rainbows Always Seem to Find Us", date: "", layout: "layout-3" },
+  { filename: "IMG_tc.jpeg", caption: "Tired, Tussled Hair, a Perfect Day with You", date: "", layout: "layout-4" },
   { filename: "IMG_goat3.jpeg", caption: "Moments Before Disaster", date: "November 11, 2026", layout: "layout-5" },
-  // { filename: "IMG_goat2.jpeg", caption: "", date: "November 11", layout: "layout-6" },
-  // { filename: "IMG_goat1.jpeg", caption: "The beginning", date: "", layout: "layout-7" },
+  { filename: "IMG_naturewalk.jpeg", caption: "Nature Walk and Cool Mushrooms", date: "November 4, 2026", layout: "layout-6" },
   { filename: "IMG_tc_dinner.jpeg", caption: "Compliments to the Chef", date: "", layout: "layout-8" },
-  { filename: "IMG_hl_close.jpeg", caption: "A little closer", date: "", layout: "layout-9" },
-  { filename: "IMG_bigmoney.jpeg", caption: "A good ordinary day", date: "", layout: "layout-10" },
+  { filename: "IMG_hl_close.jpeg", caption: "Apple of My Eye", date: "Octobe 18, 2026", layout: "layout-9" },
+  { filename: "IMG_bigmoney.jpeg", caption: "Winner, Winner, Chicken Dinner!", date: "November 21, 2026", layout: "layout-10" },
 ];
 
 function photoPlaceholder(number, caption) {
