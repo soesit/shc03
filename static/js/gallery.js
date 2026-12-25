@@ -30,6 +30,11 @@ const SCRAPBOOK_PHOTOS = [
   { filename: "IMG_tc_dinner.jpeg", caption: "Compliments to the Chef", date: "", layout: "layout-8" },
   { filename: "IMG_hl_close.jpeg", caption: "Apple of My Eye", date: "Octobe 18, 2026", layout: "layout-9" },
   { filename: "IMG_bigmoney.jpeg", caption: "Winner, Winner, Chicken Dinner!", date: "November 21, 2026", layout: "layout-10" },
+  { filename: "IMG_pb1.jpeg", caption: "Practicing Your Hobby Horse", date: "November 21, 2026", layout: "layout-11" },
+  { filename: "IMG_sb.jpeg", caption: "Sweaty High Schoolers", date: "November 20, 2026", layout: "layout-12" },
+  { filename: "IMG_laptop.jpeg", caption: "Nailed the Job Interview", date: "November 18, 2026", layout: "layout-13" },
+  { filename: "IMG_pb2.jpeg", caption: "Blowing Out My Back", date: "November 1, 2026", layout: "layout-14" },
+
 ];
 
 function photoPlaceholder(number, caption) {
